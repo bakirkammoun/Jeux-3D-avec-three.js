@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Model in Three.js</title>
+    <style>
+        body { margin: 0; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Scene, camera, renderer setup
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // Light
+        const light = new THREE.HemisphereLight(0xffffff, 0x444444, 1);
+        scene.add(light);
+
+        // Function to create a star shape
+        function createStar() {
+            const shape = new THREE.Shape();
+            for (let i = 0; i < 5 * 2; i++) {
+                const radius = i % 2 === 0 ? 2 : 0.7;
+                const angle = (i * Math.PI) / 5;
+                const xPos = Math.cos(angle) * radius;
+                const yPos = Math.sin(angle) * radius;
+                if (i === 0) {
+                    shape.moveTo(xPos, yPos);
+                } else {
+                    shape.lineTo(xPos, yPos);
+                }
+            }
+            shape.closePath();
+
+            const options = {
+                steps: 2,
+                depth: 1,
+                bevelEnabled: true,
+                bevelThickness: 0.5,
+                bevelSize: 0.5,
+                bevelSegments: 3
+            };
+
+            const geometry = new THREE.ExtrudeGeometry(shape, options);
+            const material = new THREE.MeshStandardMaterial({ color: 0xffff00 });
+            const extrude = new THREE.Mesh(geometry, material);
+            
+            return extrude;
+        }
+
+        // Function to create multiple stars at specified positions
+        function createStars(positions) {
+            const stars = [];
+            positions.forEach(pos => {
+                const star = createStar();
+                star.position.set(pos.x, pos.y, pos.z);
+                stars.push(star);
+            });
+            return stars;
+        }
+
+        const starPositions = [
+            { x: 3, y: 0, z: 0 },
+            { x: 2, y: 2, z: 0 },
+            { x: 0, y: 3, z: 0 },
+            { x: -2, y: 2, z: 0 },
+            { x: -3, y: 0, z: 0 },
+            { x: -2, y: -2, z: 0 },
+            { x: 0, y: -3, z: 0 },
+            { x: 2, y: -2, z: 0 }
+        ];
+
+        const stars = createStars(starPositions);
+        const starGroup = new THREE.Group();
+        stars.forEach(star => starGroup.add(star));
+        starGroup.position.set(0, 0, 0);
+        scene.add(starGroup);
+
+        const boxGeometry = new THREE.BoxGeometry(1, 1, 1);
+        const boxMaterial = new THREE.MeshStandardMaterial({ color: 0x00ff00 });
+        const airplane = new THREE.Mesh(boxGeometry, boxMaterial);
+        airplane.position.set(-4, 0, 0);
+        scene.add(airplane);
+
+        camera.position.z = 10;
+
+        function checkCollision(star, box) {
+            const boxSize = 0.8;
+            const starPosition = star.position;
+            const boxPosition = box.position;
+
+            return (
+                starPosition.x < boxPosition.x + boxSize &&
+                starPosition.x > boxPosition.x - boxSize &&
+                starPosition.y < boxPosition.y + boxSize &&
+                starPosition.y > boxPosition.y - boxSize
+            );
+        }
+
+        // Mouse move event listener to move airplane up and down
+        document.addEventListener('mousemove', (event) => {
+            // Map mouse Y to scene Y
+            const normalizedY = (event.clientY / window.innerHeight) * 2 - 1;
+            airplane.position.y = -normalizedY * 5; // Ajustez le facteur de multiplication pour limiter le mouvement
+        });
+
+        let angle = 2;
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const radius = 5;
+            starGroup.children.forEach((star, index) => {
+                angle += 0.005;
+                star.position.x = radius * Math.cos(angle + (index * Math.PI) / 4);
+                star.position.y = radius * Math.sin(angle + (index * Math.PI) / 4);
+
+                if (checkCollision(star, airplane)) {
+                    star.visible = false;
+                    setTimeout(() => {
+                        star.visible = true;
+                    }, 5000);
+                }
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boîte en Mouvement - Three.js</title>
+    <style>
+        body { margin: 0; overflow: hidden; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        const geometryBox = new THREE.BoxGeometry(2, 2, 2, 10, 10, 10);
+        const materialBox = new THREE.MeshBasicMaterial({ color: 0xff0000, wireframe: true });
+        const box = new THREE.Mesh(geometryBox, materialBox);
+        scene.add(box);
+        box.position.set(-8, 0, 0);
+
+        const geometryAirplane = new THREE.BoxGeometry(1, 1, 1);
+        const materialAirplane = new THREE.MeshBasicMaterial({ color: 0x0000ff });
+        const airplane = new THREE.Mesh(geometryAirplane, materialAirplane);
+        airplane.position.set(0, 0, 0);
+        airplane.name = "airplane";
+        scene.add(airplane);
+
+        camera.position.z = 5;
+
+        let direction = 1;
+        const maxPosition = 8;
+        const minPosition = -8;
+        let gameStopped = false;
+
+        function checkCollision() {
+            const boxBounds = new THREE.Box3().setFromObject(box);
+            const airplaneBounds = new THREE.Box3().setFromObject(airplane);
+            if (boxBounds.intersectsBox(airplaneBounds)) {
+                for (let i = 0; i < 10; i++) {
+                    setTimeout(() => {
+                        airplane.position.y -= 50;
+                        gameStopped = true;  // Stop the game after the collision
+                    }, i * 120);
+                }
+            }
+        }
+
+        function animate() {
+            if (gameStopped) return;  // Stop the animation if gameStopped is true
+
+            requestAnimationFrame(animate);
+
+            if (box.position.x >= maxPosition) {
+                direction = -2;
+            } else if (box.position.x <= minPosition) {
+                direction = 2;
+            }
+
+            box.position.x += direction * 0.05;
+            box.rotation.x += 0.01;
+            box.rotation.y += 0.01;
+            airplane.rotation.x += 0.01;
+            airplane.rotation.y += 0.01;
+
+            checkCollision();
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

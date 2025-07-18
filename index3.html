@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Modèle simple de maison avec Three.js</title>
+  </head>
+  <body>
+    <script type="module">
+      import * as THREE from "https://cdn.skypack.dev/three@0.136.0";
+      import { GLTFLoader } from 'https://cdn.skypack.dev/three@0.136.0/examples/jsm/loaders/GLTFLoader.js';
+
+      rendu();
+
+      function rendu() {
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+        renderer.setClearColor(0xc0c0c0);
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0x404040);
+        scene.add(ambientLight);
+
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 2);
+        directionalLight.position.set(-10, -10, 1);
+        scene.add(directionalLight);
+
+        // Load GLTF model
+        const gltfLoader = new GLTFLoader();
+        let model; // variable to hold the loaded model
+        let rotateForward = true; // state for rotation direction
+
+        gltfLoader.load(
+          "e.glb",  // Remplacer par le chemin de votre modèle .gltf
+          function (gltf) {
+            model = gltf.scene;
+            model.scale.set(40, 40, 40);  // Ajustez la taille du modèle si nécessaire
+            scene.add(model);
+          },
+      
+        );
+
+        camera.position.z = 1000;
+        camera.position.y = 0;
+
+        // Render loop
+        function animate() {
+          requestAnimationFrame(animate);
+
+          // Check if model is loaded and apply rotation
+          if (model) {
+            if (rotateForward) {
+              model.rotation.y += 0.01; // Rotate forward on Y-axis
+              model.rotation.x += 0.005; // Rotate forward on X-axis
+              if (model.rotation.y >= Math.PI / 3) { // 60 degrees in radians
+                rotateForward = false;
+              }
+              if (model.rotation.x >= Math.PI / 9) { // 20 degrees in radians
+                rotateForward = false;
+              }
+            } else {
+              model.rotation.y -= 0.01; // Rotate backward on Y-axis
+              model.rotation.x -= 0.005; // Rotate backward on X-axis
+              if (model.rotation.y <= -Math.PI / 3) { // -60 degrees in radians
+                rotateForward = true;
+              }
+              if (model.rotation.x <= -Math.PI / 9) { // -20 degrees in radians
+                rotateForward = true;
+              }
+            }
+          }
+
+          renderer.render(scene, camera);
+        }
+
+        animate();
+      }
+    </script>
+  </body>
+</html>

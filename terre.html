@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clouds and Earth in 3D</title>
+
+  
+</head>
+<body>
+
+  <div id="start-screen">
+    <h1>Journey of doom</h1>
+    <button id="start-btn">Start</button>
+    <hr>
+    <button id="gallery-btn">Voir la galerie</button>
+    <hr> <hr>
+    <p class="artistic-text">Prepared by Kammoun Bakir</p>
+  </div>
+  <div class="gallery" id="gallery">
+    <img src="a3.png" alt="Image 1" data-src="index.html">
+    <img src="a2.png" alt="Image 2" data-src="jjjjjjj.html">
+    <img src="a4.png" alt="Image 3" data-src="terre.html">
+    <img src="a1.png" alt="Image 4" data-src="nnnn.html">
+  </div>
+  <script>
+    // Afficher/masquer la galerie lors du clic sur le bouton
+    document.getElementById('gallery-btn').addEventListener('click', function() {
+      const gallery = document.getElementById('gallery');
+      gallery.style.display = gallery.style.display === 'flex' ? 'none' : 'flex';
+    });
+
+    const images = document.querySelectorAll('.gallery img');
+    images.forEach(image => {
+      image.addEventListener('click', function() {
+        const src = image.getAttribute('data-src');
+        window.location.href = src; 
+      });
+    });
+  </script>
+  <div id="game-container">
+
+    
+    <script src="./three.js-master/build/three.min.js"></script>
+   
+
+    
+    <script>
+  function startGame() {
+
+
+
+// Add this at the top of your startGame function
+let score = 0;
+const scoreElement = document.createElement('div');
+scoreElement.style.position = 'absolute';
+scoreElement.style.top = '20px';
+scoreElement.style.left = '20px';
+scoreElement.style.color = 'white';
+scoreElement.style.fontSize = '24px';
+scoreElement.style.fontFamily = 'Arial';
+scoreElement.innerHTML = `Score: ${score}`;
+document.body.appendChild(scoreElement);
+
+
+
+
+
+    var Colors = {
+      red: 0xff0000,
+      white: 0xd8d0d1,
+      brown: 0x81ff33,
+      brownDark: 0x23190f,
+      blue: 0x68c3c0,
+      earthGreen: 0x228B22,
+      earthBlue: 0x0000FF
+    };
+
+    // Création de la scène
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 300;
+
+    // Création du renderer
+    var renderer = new THREE.WebGLRenderer({ alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // Parent pour tous les objets
+    var parent = new THREE.Object3D();
+    
+    // Appliquer une mise à l'échelle au parent
+    parent.scale.set(4, 4, 2); // Ajustez les valeurs pour changer la taille
+
+    // Création de la Terre
+    var parentdeterre = new THREE.Object3D();
+    var earthGeometry = new THREE.CylinderGeometry(70, 70, 12, 20);
+    var earthMaterial = new THREE.MeshPhongMaterial({ color: Colors.brown });
+    var earth = new THREE.Mesh(earthGeometry, earthMaterial);
+    earth.position.set(0, 0, 0);
+    earth.rotation.x = Math.PI / 2;
+    parentdeterre.add(earth);
+    parent.add(parentdeterre);
+    // Création du ciel et des nuages
+    var sky = new THREE.Object3D();
+    var nClouds = 8;
+    var stepAngle = Math.PI * 2 / nClouds;
+    var radius = 150;
+
+    for (var i = 0; i < nClouds; i++) {
+      var cloudMesh = new THREE.Object3D();
+      var cloudGeometry = new THREE.BoxGeometry(9, 9, 9);
+      var cloudMaterial = new THREE.MeshPhongMaterial({ color: Colors.white });
+      var nBlocs = 3 + Math.floor(Math.random() * 3);
+
+      for (var j = 0; j < nBlocs; j++) {
+        var block = new THREE.Mesh(cloudGeometry, cloudMaterial);
+        block.position.x = j * 8;
+        block.position.y = Math.random() * 10;
+        block.position.z = Math.random() * 10;
+        block.rotation.z = Math.random() * Math.PI * 2;
+        block.rotation.y = Math.random() * Math.PI * 2;
+        block.castShadow = true;
+        block.receiveShadow = true;
+        cloudMesh.add(block);
+      }
+
+      var angle = stepAngle * i;
+      var x = Math.cos(angle) * radius;
+      var y = Math.sin(angle) * radius;
+      cloudMesh.position.set(x, y, -50);
+      cloudMesh.rotation.z = angle + Math.PI / 2;
+      sky.add(cloudMesh);
+    }
+
+    parent.add(sky);
+    parent.position.y = -380;
+    scene.add(parent);
+
+    function createAirplane() {
+      var airplane = new THREE.Object3D(); // Création d'un objet pour l'avion
+      airplane.name = "airPlane"; // Nom de l'objet
+
+      // Cockpit de l'avion
+      var geomCockpit = new THREE.BoxGeometry(60, 60, 50); 
+      var matCockpit = new THREE.MeshPhongMaterial({ color: Colors.red }); 
+      var cockpit = new THREE.Mesh(geomCockpit, matCockpit); 
+      cockpit.castShadow = true; 
+      cockpit.receiveShadow = true;
+      airplane.add(cockpit); 
+  
+      
+      // Boîtes noires
+      var geomBlackBox = new THREE.BoxGeometry(10, 40, 10);
+      var matBlackBox = new THREE.MeshPhongMaterial({ color: 0x000000 });
+
+      // Boîte noire 1
+      var blackBox1 = new THREE.Mesh(geomBlackBox, matBlackBox);
+      blackBox1.position.set(0, 15, -6.5);
+      blackBox1.castShadow = true;
+      blackBox1.receiveShadow = true;
+      blackBox1.name = "blackBox1"; 
+      airplane.add(blackBox1);
+
+      // Boîte noire 2
+      var blackBox2 = new THREE.Mesh(geomBlackBox, matBlackBox);
+      blackBox2.position.set(0, 25, 6.5);
+      blackBox2.castShadow = true;
+      blackBox2.receiveShadow = true;
+      blackBox2.name = "blackBox2"; 
+      airplane.add(blackBox2);
+
+      // Boîte noire 3
+      var blackBox3 = new THREE.Mesh(geomBlackBox, matBlackBox);
+      blackBox3.position.set(13, 25, -6.5);
+      blackBox3.castShadow = true;
+      blackBox3.receiveShadow = true;
+      blackBox3.name = "blackBox3"; 
+      airplane.add(blackBox3);
+
+      // Boîte noire 4
+      var blackBox4 = new THREE.Mesh(geomBlackBox, matBlackBox);
+      blackBox4.position.set(13, 15, 6.5);
+      blackBox4.castShadow = true;
+      blackBox4.receiveShadow = true;
+      blackBox4.name = "blackBox4"; 
+      airplane.add(blackBox4);
+
+      // Moteur de l'avion
+      var geomEngine = new THREE.BoxGeometry(20, 50, 50); 
+      var matEngine = new THREE.MeshPhongMaterial({ color: Colors.white }); 
+      var engine = new THREE.Mesh(geomEngine, matEngine); 
+      engine.position.x = 40; 
+      engine.castShadow = true; 
+      engine.receiveShadow = true; 
+      airplane.add(engine);
+
+      // Ailes de l'avion
+      var geomside = new THREE.BoxGeometry(45, 8, 150); 
+      var matside = new THREE.MeshPhongMaterial({ color: Colors.red }); 
+      var side = new THREE.Mesh(geomside, matside); 
+      side.position.set(-24, 10, 0); 
+      side.castShadow = true;
+      side.receiveShadow = true;
+      airplane.add(side); 
+
+  // Création de l'hélice de l'avion en tant que variable globale
+      const propeller = new THREE.Mesh(
+      new THREE.BoxGeometry(20, 10, 10),
+      new THREE.MeshPhongMaterial({ color: Colors.brown })
+      );
+      propeller.position.set(50, 0, 0); 
+
+      const blade = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 100, 20),
+      new THREE.MeshPhongMaterial({ color: Colors.brownDark })
+      );
+      blade.position.set(8, 0, 0); 
+      propeller.add(blade); 
+      propeller.name = "propeller";
+      airplane.add(propeller); 
+
+
+      // Ajout des roues
+      var geomBoxUnderEngine = new THREE.BoxGeometry(8, 40, 2); 
+      var matBoxUnderEngine = new THREE.MeshPhongMaterial({ color: Colors.red }); 
+      var boxUnderEngine = new THREE.Mesh(geomBoxUnderEngine, matBoxUnderEngine); 
+      boxUnderEngine.position.set(-78, 1, 5); 
+      boxUnderEngine.castShadow = true;
+      boxUnderEngine.receiveShadow = true;
+      airplane.add(boxUnderEngine); 
+
+      // Queue de l'avion (trapèze)
+      var shapeTail = new THREE.Shape();
+      shapeTail.moveTo(-20.5, -31);
+      shapeTail.lineTo(20.5, -31);
+      shapeTail.lineTo(20, 31);
+      shapeTail.lineTo(-3, 31);
+      shapeTail.lineTo(-25.5, -31);
+
+      var extrudeSettings = { steps: 1, depth: 20, bevelEnabled: false };
+      var geomTail = new THREE.ExtrudeGeometry(shapeTail, extrudeSettings); 
+      var matTail = new THREE.MeshPhongMaterial({ color: Colors.red }); 
+      var tail = new THREE.Mesh(geomTail, matTail); 
+      tail.position.set(-60, 7, -10); 
+      tail.rotation.z = Math.PI / 2; 
+      airplane.add(tail); 
+
+      // Petite boîte verticale à la fin de la queue
+      var geomSmallBox = new THREE.BoxGeometry(20, 30, 10, 1, 1, 1);  
+      var matSmallBox = new THREE.MeshPhongMaterial({ color: Colors.red }); 
+      var smallBox = new THREE.Mesh(geomSmallBox, matSmallBox); 
+      smallBox.position.set(-92, 33, 0);  
+      airplane.add(smallBox);
+
+      // Roue arrière
+      var geomSmall = new THREE.BoxGeometry(19, 19, 10); 
+      var matSmall = new THREE.MeshPhongMaterial({ color: Colors.brownDark }); 
+      var small = new THREE.Mesh(geomSmall, matSmall); 
+      small.position.set(-82, -16, 0); 
+      airplane.add(small); 
+
+      airplane.scale.set(0.25, 0.25, 0.25); 
+      airplane.position.y = 100; 
+      return airplane;
+    }
+
+    var airplane = createAirplane(); // Création de l'avion
+    airplane.position.x=-105;
+    airplane.position.y=150;
+    airplane.position.z=0;
+
+
+    scene.add(airplane); 
+
+
+
+    // Ajout de la lumière directionnelle
+    var directionalLight = new THREE.DirectionalLight(0xffffff, 1.7);
+    directionalLight.position.set(100, 100, 100);
+    directionalLight.castShadow = true;
+    scene.add(directionalLight);
+
+
+    document.addEventListener('mousemove', (event) => {
+      const mouseY = (event.clientY / window.innerHeight) * 3 - 1; 
+      airplane.position.y = mouseY * 100; 
+    });
+    airplane.scale.set(0.4, 0.4, 0.4);
+
+
+// Fonction pour animer les boîtes noires
+function animateBlackBoxes() {
+  const blackBoxes = [
+    airplane.getObjectByName("blackBox1"),
+    airplane.getObjectByName("blackBox2"),
+    airplane.getObjectByName("blackBox3"),
+    airplane.getObjectByName("blackBox4")
+  ];
+
+  blackBoxes.forEach((blackBox, index) => {
+    setTimeout(() => {
+      blackBox.position.y = blackBox.position.y === 25 ? 15 : 25;
+    }); 
+  });
+}
+//********************verre comme un arme 
+
+const verre = new THREE.Group();
+scene.add(verre);
+
+const points = [];
+for (let i = 0; i < 10; i++) {
+    points.push(new THREE.Vector2(Math.sin(i * 0.2) * 5 + 1, (i - 4) * 1.2));
+}
+const latheGeometry = new THREE.LatheGeometry(points, 32);
+const glassMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff });
+const glass = new THREE.Mesh(latheGeometry, glassMaterial);
+
+glass.scale.set(0.5, 0.5, 0.5);
+glass.position.y = -1.5;
+verre.add(glass);  
+
+// cylindre
+const cylindreGeometry = new THREE.CylinderGeometry(1, 1, 5, 32);
+const cylindreMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff });
+const cylindre = new THREE.Mesh(cylindreGeometry, cylindreMaterial);
+cylindre.scale.set(0.5, 0.5, 0.5);
+cylindre.position.y = -5;  
+verre.add(cylindre);  
+
+// base de verre
+const baseShape = new THREE.Shape();
+baseShape.moveTo(0, 0);
+baseShape.absarc(0, 0, 5, 0, Math.PI * 2);
+const extrudeSettings = {
+    steps: 1,
+    depth: 1, 
+    bevelEnabled: false
+};
+const baseGeometry = new THREE.ExtrudeGeometry(baseShape, extrudeSettings);
+const baseMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff });
+const base = new THREE.Mesh(baseGeometry, baseMaterial);
+base.scale.set(0.5, 0.5, 0.5);
+base.position.y = -6; 
+base.rotation.x = Math.PI/2;
+verre.add(base); 
+verre.scale.set(4, 4, 4);
+verre.rotation.z=Math.PI/-2;
+//***************************
+
+
+
+
+
+function createStar() {
+            const shape = new THREE.Shape();
+            for (let i = 0; i < 5 * 2; i++) {
+                const radius = i % 2 === 0 ? 9 : 2.5; 
+                const angle = (i * Math.PI) / 5;
+                const xPos = Math.cos(angle) * radius;
+                const yPos = Math.sin(angle) * radius;
+                if (i === 0) {
+                    shape.moveTo(xPos, yPos);
+                } else {
+                    shape.lineTo(xPos, yPos);
+                }
+            }
+            shape.closePath();
+
+            const options = {
+                steps: 2,
+                depth: 1,
+                bevelEnabled: true,
+                bevelThickness: 0.5,
+                bevelSize: 0.5,
+                bevelSegments: 3
+            };
+
+            const geometry = new THREE.ExtrudeGeometry(shape, options);
+            const material = new THREE.MeshStandardMaterial({ color: 0xffff00 }); 
+            const extrude = new THREE.Mesh(geometry, material);
+            
+            return extrude;
+        }
+
+        function createStars(positions) {
+            const stars = [];
+            positions.forEach(pos => {
+                const star = createStar();
+                star.position.set(pos.x, pos.y, pos.z); 
+                stars.push(star);
+            });
+            return stars;
+        }
+        const starPositions = [
+            { x: 3, y: 0, z: 0 },
+            { x: 2, y: 2, z: 0 },
+            { x: 0, y: 3, z: 0 },
+            { x: -2, y: 2, z: 0 },
+            { x: -3, y: 0, z: 0 },
+            { x: -2, y: -2, z: 0 },
+            { x: 0, y: -3, z: 0 },
+            { x: 2, y: -2, z: 0 }
+        ]; 
+
+        const stars = createStars(starPositions);
+        const starGroup = new THREE.Group();
+        stars.forEach(star => starGroup.add(star)); // Ajouter chaque étoile au groupe
+
+      
+        starGroup.position.set(0, -260, 0); 
+        scene.add(starGroup);
+
+
+        // Function to check collision
+        function checkCollision(star, airPlane) {
+    const starWidth = 60; 
+    const starHeight = 60; 
+    const boxSize = 100;
+
+    const starPosition = star.position;
+    const boxPosition = airPlane.position;
+
+    const collision = (
+        starPosition.x + starWidth / 2 > boxPosition.x - boxSize / 2 &&
+        starPosition.x - starWidth / 2 < boxPosition.x + boxSize / 2 &&
+        starPosition.y + starHeight / 2 > boxPosition.y - boxSize / 2 &&
+        starPosition.y - starHeight / 2 < boxPosition.y + boxSize / 2
+    );
+
+    if (collision && star.visible) {
+        score += 1;
+        scoreElement.innerHTML = `Score: ${score}`;
+        return true;
+    }
+    return false;
+}
+
+    
+
+
+function animatePropeller() {
+  const propeller = airplane.getObjectByName("propeller"); 
+  if (propeller) {
+    function rotatePropeller() {
+      propeller.rotation.x += 0.1; 
+      requestAnimationFrame(rotatePropeller);
+    }
+    rotatePropeller();
+  }
+}
+
+    // Fonction d'animation
+    function animate() {
+const radius = 300;
+            starGroup.children.forEach((star, index) => {
+                angle += 0.001; // Vitesse de rotation réduite
+                star.position.x = radius * Math.cos(angle + (index * Math.PI) / 4); 
+                star.position.y = radius * Math.sin(angle + (index * Math.PI) / 4); 
+              
+              
+              
+                if (checkCollision(star, airplane)) {
+                    star.visible = false; 
+                    setTimeout(() => {
+                        star.visible = true;
+                    }, 5000);
+                }
+            });
+
+
+
+
+            animatePropeller();
+
+      requestAnimationFrame(animate);
+
+setInterval(animateBlackBoxes, 1000);
+      
+      parent.rotation.z += 0.02; 
+      renderer.render(scene, camera);
+    }
+
+    animate(); 
+    }
+   
+   document.getElementById('start-btn').addEventListener('click', function() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-container').style.display = 'block';
+        startGame(); // Lancer le jeu
+      });
+    </script>
+  </div>
+</body>
+</html>
+
+

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avion</title>
+  <style>
+    body { margin: 0; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <script src="./three.js-master/build/three.min.js"></script>
+  <script>
+    // Définition des couleurs utilisées dans la scène
+    var Colors = {
+        red: 0xf25346,
+        white: 0xd8d0d1,
+        brown: 0x59332e,
+        brownDark: 0x23190f,
+        blue: 0x68c3c0
+    };
+
+    // Création de la scène
+    var scene = new THREE.Scene();
+    // Configuration de la caméra
+    var camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.z = 200; // Position de la caméra sur l'axe Z
+    camera.position.y = 100; // Position de la caméra sur l'axe Y
+
+    // Création du renderer
+    var renderer = new THREE.WebGLRenderer({alpha: true});
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement); // Ajout du renderer au document
+
+    // Fonction pour créer l'avion
+    function createAirplane() {
+      var airplane = new THREE.Object3D(); // Création d'un objet pour l'avion
+      airplane.name = "airPlane"; // Nom de l'objet
+
+      // Cockpit de l'avion
+      var geomCockpit = new THREE.BoxGeometry(60, 60, 50); // Géométrie du cockpit
+      var matCockpit = new THREE.MeshPhongMaterial({ color: Colors.red, flatShading: true }); // Matériau du cockpit
+      var cockpit = new THREE.Mesh(geomCockpit, matCockpit); // Création du cockpit
+      cockpit.castShadow = true; // Activation des ombres
+      cockpit.receiveShadow = true; // Activation des ombres
+      airplane.add(cockpit); // Ajout du cockpit à l'avion
+
+      // Boîtes noires
+      
+      // Boîtes noires
+      var geomBlackBox = new THREE.BoxGeometry(10, 40, 10);
+      var matBlackBox = new THREE.MeshPhongMaterial({ color: 0x000000, flatShading: true });
+
+      // Boîte noire 1
+      var blackBox1 = new THREE.Mesh(geomBlackBox, matBlackBox);
+      blackBox1.position.set(0, 15, -6.5);
+      blackBox1.castShadow = true;
+      blackBox1.receiveShadow = true;
+      blackBox1.name = "blackBox1"; // Ajouter un nom pour la boîte noire
+      airplane.add(blackBox1);
+
+      // Boîte noire 2
+      var blackBox2 = new THREE.Mesh(geomBlackBox, matBlackBox);
+      blackBox2.position.set(0, 20, 6.5);
+      blackBox2.castShadow = true;
+      blackBox2.receiveShadow = true;
+      blackBox2.name = "blackBox2"; // Ajouter un nom pour la boîte noire
+      airplane.add(blackBox2);
+
+      // Boîte noire 3
+      var blackBox3 = new THREE.Mesh(geomBlackBox, matBlackBox);
+      blackBox3.position.set(13, 20, -6.5);
+      blackBox3.castShadow = true;
+      blackBox3.receiveShadow = true;
+      blackBox3.name = "blackBox3"; // Ajouter un nom pour la boîte noire
+      airplane.add(blackBox3);
+
+      // Boîte noire 4
+      var blackBox4 = new THREE.Mesh(geomBlackBox, matBlackBox);
+      blackBox4.position.set(13, 15, 6.5);
+      blackBox4.castShadow = true;
+      blackBox4.receiveShadow = true;
+      blackBox4.name = "blackBox4"; // Ajouter un nom pour la boîte noire
+      airplane.add(blackBox4);
+
+      // Moteur de l'avion
+      var geomEngine = new THREE.BoxGeometry(20, 50, 50); // Géométrie du moteur
+      var matEngine = new THREE.MeshPhongMaterial({ color: Colors.white, flatShading: true }); // Matériau du moteur
+      var engine = new THREE.Mesh(geomEngine, matEngine); // Création du moteur
+      engine.position.x = 40; // Positionnement du moteur
+      engine.castShadow = true; // Activation des ombres
+      engine.receiveShadow = true; // Activation des ombres
+      airplane.add(engine); // Ajout du moteur à l'avion
+
+      // Ailes de l'avion
+      var geomside = new THREE.BoxGeometry(45, 8, 150); // Géométrie des ailes
+      var matside = new THREE.MeshPhongMaterial({ color: Colors.red, flatShading: true }); // Matériau des ailes
+      var side = new THREE.Mesh(geomside, matside); // Création des ailes
+      side.position.set(-24, 10, 0); // Positionnement des ailes
+      side.castShadow = true; // Activation des ombres
+      side.receiveShadow = true; // Activation des ombres
+      airplane.add(side); // Ajout des ailes à l'avion
+
+      // Hélice de l'avion
+      var propeller = new THREE.Mesh(
+        new THREE.BoxGeometry(20, 10, 10), 
+        new THREE.MeshPhongMaterial({ color: Colors.brown, flatShading: true })
+      );
+      propeller.position.set(50, 0, 0); // Positionnement de l'hélice
+      var blade = new THREE.Mesh(
+        new THREE.BoxGeometry(1, 100, 20), // Géométrie de la pale de l'hélice
+        new THREE.MeshPhongMaterial({ color: Colors.brownDark, flatShading: true })
+      );
+      blade.position.set(8, 0, 0); // Positionnement de la pale
+      propeller.add(blade); // Ajout de la pale à l'hélice
+      airplane.add(propeller); // Ajout de l'hélice à l'avion
+
+      // Ajout des roues
+      var geomBoxUnderEngine = new THREE.BoxGeometry(8, 40, 2); // Géométrie de l'axe
+      var matBoxUnderEngine = new THREE.MeshPhongMaterial({ color: Colors.red, flatShading: true }); // Matériau de l'axe
+      var boxUnderEngine = new THREE.Mesh(geomBoxUnderEngine, matBoxUnderEngine); // Création de l'axe
+      boxUnderEngine.position.set(-78, 1, 5); // Position de l'axe sous le moteur
+      boxUnderEngine.castShadow = true;
+      boxUnderEngine.receiveShadow = true;
+      airplane.add(boxUnderEngine); // Ajout de l'axe à l'avion
+
+      // Queue de l'avion (trapèze)
+      var shapeTail = new THREE.Shape();
+      shapeTail.moveTo(-20.5, -31);
+      shapeTail.lineTo(20.5, -31);
+      shapeTail.lineTo(20, 31);
+      shapeTail.lineTo(-3, 31);
+      shapeTail.lineTo(-25.5, -31);
+
+      var extrudeSettings = { steps: 1, depth: 20, bevelEnabled: false };
+      var geomTail = new THREE.ExtrudeGeometry(shapeTail, extrudeSettings); // Création de la géométrie de la queue
+      var matTail = new THREE.MeshPhongMaterial({ color: Colors.red, flatShading: true }); // Matériau de la queue
+      var tail = new THREE.Mesh(geomTail, matTail); // Création de la queue
+      tail.position.set(-60, 7, -10); // Positionnement de la queue
+      tail.rotation.z = Math.PI / 2; // Rotation de la queue
+      airplane.add(tail); // Ajout de la queue à l'avion
+
+      // Petite boîte verticale à la fin de la queue
+      var geomSmallBox = new THREE.BoxGeometry(20, 30, 10, 1, 1, 1);  // Dimensions de la boîte
+      var matSmallBox = new THREE.MeshPhongMaterial({ color: Colors.red, flatShading: true });  // Couleur de la boîte
+      var smallBox = new THREE.Mesh(geomSmallBox, matSmallBox); // Création de la petite boîte
+      smallBox.position.set(-92, 33, 0);  // Position derrière la queue
+      airplane.add(smallBox); // Ajout de la petite boîte à l'avion
+
+      // Roue arrière
+      var geomSmall = new THREE.BoxGeometry(19, 19, 10);  // Dimensions de la boîte
+      var matSmall = new THREE.MeshPhongMaterial({ color: Colors.brownDark, flatShading: true });  // Couleur de la boîte
+      var small = new THREE.Mesh(geomSmall, matSmall); // Création de la roue arrière
+      small.position.set(-82, -16, 0);  // Position de la roue arrière
+      airplane.add(small); // Ajout de la roue arrière à l'avion
+
+      airplane.scale.set(0.25, 0.25, 0.25); // Échelle de l'avion
+      airplane.position.y = 100; // Position de l'avion
+      return airplane;
+    }
+
+    var airplane = createAirplane(); // Création de l'avion
+    airplane.position.x=-105;
+    airplane.position.y=150;
+    scene.add(airplane); // Ajout de l'avion à la scène
+
+    // Ajout de la lumière directionnelle
+    var directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+    directionalLight.position.set(100, 100, 100); // Position de la lumière
+    directionalLight.castShadow = true; // Activation des ombres
+    scene.add(directionalLight); // Ajout de la lumière à la scène
+
+    // Écouteur d'événements pour le mouvement de la souris
+    document.addEventListener('mousemove', (event) => {
+      const mouseY = (event.clientY / window.innerHeight) * 2 - 0; // Normalisation de la position Y de la souris
+      airplane.position.y = mouseY * 100; // Mise à jour de la position Y de l'avion
+    });
+
+    // Fonction d'animation
+    function animate() {
+      var propeller = airplane.children.find(child => child.geometry instanceof THREE.BoxGeometry && child.geometry.parameters.width === 20 && child.geometry.parameters.height === 10 && child.geometry.parameters.depth === 10);
+if (propeller) {
+  propeller.rotation.x += 0.3; // Faire tourner l'hélice
+}
+      requestAnimationFrame(animate); // Demande d'une nouvelle image
+      renderer.render(scene, camera); // Rendu de la scène
+    }
+
+    animate(); // Démarrage de l'animation
+
+  </script>
+</body>
+</html>
